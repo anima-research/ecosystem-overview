@@ -35,7 +35,7 @@ Infrastructure for long-lived AI agents with persistent identity, memory, and em
 │                        LLM ABSTRACTION                               │
 ├─────────────────────────────────────────────────────────────────────┤
 │                         membrane                                     │
-│    (Multi-provider, prefill/native modes, tool execution, streaming) │
+│  (Multi-participant normalization, multi-provider, tool execution)   │
 ├─────────────────────────────────────────────────────────────────────┤
 │                      PERSISTENCE LAYER                               │
 ├─────────────────────────────────────────────────────────────────────┤
@@ -88,9 +88,11 @@ const experimentBranch = store.branchAt(branch, recordId);
 
 ### Membrane
 
-**LLM middleware** - "A selective boundary that transforms what passes through."
+**LLM middleware for multi-participant conversations** - "A selective boundary that transforms what passes through."
 
 **Location:** `../membrane` (published as `@animalabs/membrane`)
+
+**Core Innovation:** Normalizes **multi-participant chats** - not just user/assistant pairs. Messages use `participant: string` (e.g., "Alice", "Bob", "Claude") rather than fixed roles, enabling honest representation of Discord channels, group chats, and multi-agent scenarios.
 
 **Supported Providers:**
 - Anthropic (direct API)
@@ -100,8 +102,9 @@ const experimentBranch = store.branchAt(branch, recordId);
 - Google Gemini
 
 **Key Features:**
+- **Participant-based messages** - `{ participant: 'Alice', content: [...] }` not `{ role: 'user' }`
 - Unified `NormalizedRequest` / `NormalizedResponse` format
-- Multiple formatters: Prefill XML, Native Chat, Completions
+- Multiple formatters: Prefill XML (ideal for multi-participant), Native Chat, Completions
 - Integrated tool execution loop
 - Streaming with block-level metadata
 - Prompt caching optimization
@@ -111,12 +114,23 @@ import { Membrane, AnthropicAdapter } from '@animalabs/membrane';
 
 const membrane = new Membrane(new AnthropicAdapter({ apiKey }));
 
-// Streaming with tool execution
+// Multi-participant conversation
+const request = {
+  messages: [
+    { participant: 'Alice', content: [{ type: 'text', text: 'Hey everyone!' }] },
+    { participant: 'Bob', content: [{ type: 'text', text: 'Hi Alice!' }] },
+    { participant: 'Claude', content: [{ type: 'text', text: 'Hello!' }] },
+  ],
+  // ...
+};
+
 await membrane.stream(request, {
   onChunk: (text, meta) => console.log(text),
   onToolCalls: async (calls) => executeTools(calls)
 });
 ```
+
+**Why this matters:** Standard LLM APIs force conversations into artificial "user" vs "assistant" buckets. Membrane preserves the true multi-party nature of Discord conversations, allowing models to understand who said what.
 
 **Docs:** `../membrane/docs/formatters.md`, `../membrane/STREAMING-ENHANCEMENTS.md`
 

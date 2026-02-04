@@ -25,7 +25,10 @@ In Arc: a persistent AI identity that accumulates history across multiple conver
 ## Architecture Terms
 
 ### Membrane
-LLM middleware that normalizes requests/responses across providers. "A selective boundary that transforms what passes through."
+LLM middleware that normalizes **multi-participant conversations** across providers. "A selective boundary that transforms what passes through."
+
+### Participant-Based Messages
+Membrane's message format using `participant: string` instead of fixed `role: 'user' | 'assistant'`. This enables honest representation of multi-party conversations (Discord channels, group chats, multi-agent systems) where multiple humans and AIs interact. Standard LLM APIs force artificial user/assistant buckets; membrane preserves who actually said what.
 
 ### Chronicle
 Branchable, time-traveling record store. "Git for data" with causation tracking and content-addressed blob storage.
