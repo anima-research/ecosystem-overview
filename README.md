@@ -314,11 +314,13 @@ cd frontend && npm run dev
 - **mel-aec (Rust):** Audio engine with echo cancellation (<10ms latency)
 - **voicetest (Python):** Main orchestrator
 
+**Architecture:** Melodeus uses a **relay architecture** - voice input is transcribed and posted to Discord via webhooks, where ChapterX bots process it through membrane. Bot responses are streamed back to Melodeus for TTS. This means Melodeus effectively uses the full membrane stack without direct integration.
+
 **Features:**
 - Multi-character conversations (15+ models simultaneously)
 - Speaker identification via TitaNet
 - DMX/OSC stage lighting control
-- Discord relay to ChapterX
+- Discord relay to ChapterX (leverages membrane indirectly)
 - Flic button triggers
 
 ```bash
@@ -418,7 +420,7 @@ npm run dev
 | Arc | ✅ (partial) | 🔄 Planned | 🔄 Planned | Active development |
 | agent-framework | ✅ | ✅ | ✅ | **Recommended stack** |
 | connectome-ts | ❌ | ❌ | ❌ | **Legacy** - superseded |
-| Melodeus | ❌ | ❌ | ❌ | Stable (uses relay) |
+| Melodeus | ✅ (via ChapterX) | ❌ | ❌ | Stable (relay to ChapterX) |
 
 ---
 
