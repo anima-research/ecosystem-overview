@@ -2,18 +2,6 @@
 
 ## Core Concepts
 
-### VEIL (Virtual Embodiment Interface Language)
-Single source of truth for agent state in connectome-ts. Consists of typed **facets** representing different aspects of an agent's experience: Events, States, Ambient, Speech, Thought, Action, Meta.
-
-### Facet
-Atomic unit of state in VEIL. Each facet has a type, aspects (capabilities), and payload. Three operations: addFacet, changeFacet, removeFacet.
-
-### FLEX (Flat List Execution)
-Component architecture in connectome-ts where components execute sequentially in priority order within a single frame, each seeing changes from earlier components.
-
-### AXON (Asynchronous eXecution On Network)
-Protocol for dynamically loading components at runtime from HTTP/WebSocket sources. Enables hot-reloading and plugin architecture.
-
 ### Loom
 Chronicle's branching event-sourced structure. Supports nested looms (looms within looms) for complex hierarchical state.
 

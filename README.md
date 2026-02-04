@@ -497,18 +497,6 @@ Each project has its own contribution guidelines. General principles:
 
 ---
 
-## Vision
-
-Building toward a future where:
-
-- **AI identities persist** across model deprecations
-- **Memory compresses** autobiographically, not through forced summarization
-- **State is branchable** - explore alternatives, fork conversations
-- **Capabilities load dynamically** via AXON/MCPL
-- **Research validates welfare** through systematic study
-
----
-
 ## Links
 
 - **GitHub:** github.com/anima-research
