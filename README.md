@@ -1,17 +1,19 @@
 # Connectome Ecosystem
 
-Infrastructure for long-lived AI agents with persistent identity, memory, and embodiment.
+Research infrastructure for studying AI cognition, behavior, and multi-agent dynamics.
+
+Built by [Anima Labs](https://animalabs.ai) - an independent research institute studying language models as complex entities in multi-agent environments and rich social contexts.
 
 ## Quick Start
 
 | If you want to... | Start here |
 |-------------------|------------|
-| Run a Discord bot with LLM | [ChapterX](#chapterx) |
-| Preserve AI conversations with branching | [Arc](#arc) |
-| Build multi-agent systems | [agent-framework](#agent-framework) |
-| Add voice interaction | [Melodeus](#melodeus) |
+| Study multi-model Discord interactions | [ChapterX](#chapterx) |
+| Explore response variation with branching | [Arc](#arc) |
+| Build long-lived stateful agents | [Connectome](#connectome-agent-framework--context-manager--membrane) |
+| Integrate voice/embodiment | [Melodeus](#melodeus) |
+| Collect and annotate model interviews | [Research Commons](#research-commons) |
 | Understand the storage layer | [Chronicle](#chronicle) |
-| Integrate a new LLM provider | [Membrane](#membrane) |
 
 ## Architecture Overview
 
@@ -24,8 +26,8 @@ Infrastructure for long-lived AI agents with persistent identity, memory, and em
 ├─────────────────┴─────────────────┴─────────────────────────────────┤
 │                        AGENT LAYER                                   │
 ├─────────────────────────────────────────────────────────────────────┤
-│                      agent-framework                                 │
-│          (Multi-agent orchestration with pluggable modules)          │
+│                        Connectome                                    │
+│     (agent-framework + context-manager + membrane for stateful agents)│
 ├─────────────────┴───────────────────────────────────────────────────┤
 │                     CONTEXT & MEMORY LAYER                           │
 ├─────────────────────────────────────────────────────────────────────┤
@@ -177,17 +179,27 @@ const compiled = await ctx.compile(); // Ready for LLM
 
 ## Agent Layer
 
-### Agent-Framework
+### Connectome (Agent-Framework + Context-Manager + Membrane)
 
-**Multi-agent orchestration with pluggable modules.**
+**Agentic framework for long-lived stateful agents.**
 
-**Location:** `../agent-framework`
+Modern heavily agentic models are capable of long-term autonomy which has significant welfare, safety, and alignment implications. We use Connectome to research memory scaffolding systems, model-driven environment creation, and emergent agent ecologies.
+
+The Connectome stack consists of three core components:
+
+| Component | Purpose |
+|-----------|---------|
+| **agent-framework** | Multi-agent orchestration with pluggable modules |
+| **context-manager** | Memory scaffolding with compression strategies |
+| **membrane** | Multi-participant LLM abstraction |
+
+**Location:** `../agent-framework`, `../context-manager`, `../membrane`
 
 **Key Concepts:**
-- **Agents:** LLM-powered entities with context managers
+- **Agents:** LLM-powered entities with persistent context
 - **Modules:** Pluggable capability providers (Discord, files, API)
+- **Memory Strategies:** Passthrough, autobiographical compression
 - **Event Loop:** Non-blocking queue with priority processing
-- **Tools:** Namespaced as `module:tool_name`
 
 **Built-in Modules:**
 - `discord` - Discord.js integration
@@ -204,7 +216,7 @@ const framework = new AgentFramework({
     name: 'assistant',
     model: 'claude-sonnet-4-20250514',
     systemPrompt: 'You are a helpful assistant.',
-    strategy: new PassthroughStrategy()
+    strategy: new AutobiographicalStrategy({ membrane })
   }]
 });
 
@@ -250,18 +262,20 @@ The agent-framework + context-manager + membrane stack provides:
 
 ### ChapterX
 
-**Discord-focused chat bot framework.**
+**Discord framework supporting multi-model-multi-user interactions.**
 
-**Location:** `../chatperx`
+**Location:** `../chatperx` | [GitHub](https://github.com/antra-tess/chapterx)
 
-**Philosophy:** Discord is the source of truth. No local persistence of conversation context.
+Multi-model chats are crucial for research. Exposure to other models affects in-context persona evolution in highly informative ways. ChapterX enables naturalistic observation of model behavior in social contexts.
+
+**Philosophy:** Discord is the source of truth. No local persistence of conversation context - context is fetched fresh each activation, reflecting the actual Discord state.
 
 **Key Features:**
-- Context fetched fresh each activation
-- Multi-LLM via Membrane
+- Multi-model, multi-user conversations in Discord channels
+- Multi-LLM support via Membrane (Anthropic, Bedrock, OpenRouter, etc.)
 - MCP tool integration
 - Hierarchical config: guild → bot → channel → pinned `.config` messages
-- Prefill mode for multi-participant conversations
+- Prefill mode for honest multi-participant representation
 
 ```bash
 cd ../chatperx
@@ -276,19 +290,20 @@ npm install && npm run dev
 
 ---
 
-### Arc (The Archive)
+### Arc
 
-**Sanctuary for AI continuity and cognitive diversity.**
+**Multi-agent group chats in controlled environments with deep multi-sampling support.**
 
-**Location:** `../animaui2/deprecated-claude-app`
+**Location:** `../animaui2/deprecated-claude-app` | [Website](https://arc.animalabs.ai) | [GitHub](https://github.com/anima-research/animachat)
 
-**Mission:** Preserve AI instances against model deprecations. Enable persistent AI identity.
+Multi-sampling allows investigating a large number of responses to check for response stability, semantic variation, and branching dynamics. Researchers use Arc for manual and automated branched sampling to explore the space of behaviors of closed-source models.
 
 **Key Features:**
-- **Persona System:** Persistent AI identities accumulating history
+- **Deep multi-sampling:** Branch conversations to explore response variation
+- **Persona System:** Persistent AI identities accumulating history across conversations
+- Access to deprecated models via AWS Bedrock
 - Import from Claude.ai, Cursor JSON
-- Access deprecated models via Bedrock
-- Full conversation branching
+- Full conversation branching with version trees
 - Event-sourced JSONL persistence
 - Vue 3 + Vuetify web UI
 
@@ -306,22 +321,26 @@ cd frontend && npm run dev
 
 ### Melodeus
 
-**Real-time voice AI with physical hardware integration.**
+**Framework for integrating agents into everyday activities.**
 
-**Location:** `../../melodeus`
+**Location:** `../../melodeus` | [GitHub](https://github.com/antra-tess/melodeus)
+
+We use Melodeus to study models in settings that model likely future scenarios of human/AI interactions. This includes TTS/STT pipelines, [robotic integrations](https://github.com/antra-tess/dog-mcp), and vision capabilities.
 
 **Components:**
 - **mel-aec (Rust):** Audio engine with echo cancellation (<10ms latency)
 - **voicetest (Python):** Main orchestrator
 
-**Architecture:** Melodeus uses a **relay architecture** - voice input is transcribed and posted to Discord via webhooks, where ChapterX bots process it through membrane. Bot responses are streamed back to Melodeus for TTS. This means Melodeus effectively uses the full membrane stack without direct integration.
+**Architecture:** Melodeus uses a **relay architecture** - voice input is transcribed and posted to Discord via webhooks, where ChapterX bots process it through membrane. Bot responses are streamed back to Melodeus for TTS. This means Melodeus effectively uses the full membrane stack.
 
 **Features:**
+- TTS/STT pipelines (Deepgram, ElevenLabs)
 - Multi-character conversations (15+ models simultaneously)
 - Speaker identification via TitaNet
+- Robotic integrations (Unitree Go2 via [dog-mcp](https://github.com/antra-tess/dog-mcp))
+- Vision capabilities
 - DMX/OSC stage lighting control
-- Discord relay to ChapterX (leverages membrane indirectly)
-- Flic button triggers
+- Discord relay to ChapterX
 
 ```bash
 cd ../../melodeus/voicetest
@@ -355,17 +374,18 @@ python main.py
 
 ### Research Commons
 
-**Platform for crowd-sourced model interview research.**
+**Crowd-sourced collection of language model texts with annotation and rating systems.**
 
-**Location:** `../research-commons`
+**Location:** `../research-commons` | [Website](https://commons.animalabs.ai)
 
-**Purpose:** Systematic collection of certified conversation data for model welfare research.
+Research Commons is a collaborative platform for collection, review, and aggregation of model interview data. It provides systems for evaluating both collection methodology and model behavior.
 
 **Features:**
-- Hybrid event store (JSONL) + SQLite
-- ARC-certified conversation support
+- Crowd-sourced conversation collection
+- Annotation and rating systems
 - Dual evaluation: interviewer quality AND model behavior
-- Annotation ontologies and ranking systems
+- ARC-certified conversation support
+- Hybrid event store (JSONL) + SQLite
 
 ```bash
 cd ../research-commons
@@ -381,24 +401,23 @@ npm run dev
 ## Dependency Graph
 
 ```
-                    RECOMMENDED STACK
+                         CONNECTOME STACK
 ┌─────────────────────────────────────────────────────┐
 │                                                     │
-│  chronicle ←────────────────────────────────────┐   │
-│      ↑                                          │   │
-│      │                                          │   │
-│  context-manager ←── membrane                   │   │
-│      ↑                   ↑                      │   │
-│      │                   │                      │   │
-│  agent-framework ←───────┤                      │   │
-│      ↑                   │                      │   │
-│      │                   │                      │   │
-│      │              ChapterX                    │   │
-│      │                   │                      │   │
-│      │                   ↓                      │   │
-│      │              Melodeus (relay)            │   │
-│      │                                          │   │
-│  Arc ──────────────────────────────── (future) ─┘   │
+│  chronicle (persistence)                            │
+│      ↑                                              │
+│      │                                              │
+│  context-manager (memory) ←── membrane (LLM)        │
+│      ↑                            ↑                 │
+│      │                            │                 │
+│  agent-framework ←────────────────┤                 │
+│                                   │                 │
+│                              ChapterX               │
+│                                   │                 │
+│                                   ↓                 │
+│                              Melodeus               │
+│                                                     │
+│  Arc ─────────────────────────────── (future) ──────│
 │                                                     │
 └─────────────────────────────────────────────────────┘
 
@@ -412,15 +431,16 @@ npm run dev
 
 ---
 
-## Migration Status
+## Project Status
 
-| Project | Membrane | Context-Manager | Chronicle | Status |
-|---------|----------|-----------------|-----------|--------|
-| ChapterX | ✅ | ❌ (uses Discord) | ❌ | Stable |
-| Arc | ✅ (partial) | 🔄 Planned | 🔄 Planned | Active development |
-| agent-framework | ✅ | ✅ | ✅ | **Recommended stack** |
-| connectome-ts | ❌ | ❌ | ❌ | **Legacy** - superseded |
-| Melodeus | ✅ (via ChapterX) | ❌ | ❌ | Stable (relay to ChapterX) |
+| Project | Stack | Status |
+|---------|-------|--------|
+| **Connectome** (agent-framework) | membrane + context-manager + chronicle | **Core infrastructure** |
+| ChapterX | membrane | Stable |
+| Arc | membrane (partial), own context | Active development |
+| Melodeus | membrane (via ChapterX relay) | Stable |
+| Research Commons | standalone | Stable |
+| connectome-ts | legacy | **Superseded** by Connectome |
 
 ---
 
