@@ -57,7 +57,9 @@ npm install && npm run build
 npm run example                 # Run example host
 ```
 
-### Connectome-TS
+### Connectome-TS (Legacy)
+> **Superseded by agent-framework + context-manager + membrane stack**
+
 ```bash
 cd connectome-ts
 npm install && npm run build
