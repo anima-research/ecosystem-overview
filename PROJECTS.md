@@ -1,26 +1,36 @@
 # Project Quick Reference
 
+Research infrastructure for [Anima Labs](https://animalabs.ai).
+
 ## Directory Structure
 
 ```
 /Users/olena/
 ├── connectome-local/
 │   ├── ecosystem-overview/      # THIS REPO - documentation
-│   ├── record-store/            # Chronicle (Rust + NAPI)
-│   ├── membrane/                # LLM middleware
-│   ├── context-manager/         # Context window management
+│   │
+│   │   CONNECTOME STACK (long-lived stateful agents)
 │   ├── agent-framework/         # Multi-agent orchestration
-│   ├── connectome-ts/           # VEIL + FLEX framework
-│   ├── chatperx/                # ChapterX Discord bot
+│   ├── context-manager/         # Memory scaffolding
+│   ├── membrane/                # Multi-participant LLM middleware
+│   ├── record-store/            # Chronicle (persistence)
+│   │
+│   │   APPLICATIONS
+│   ├── chatperx/                # ChapterX - multi-model Discord
 │   ├── animaui2/
-│   │   └── deprecated-claude-app/  # Arc web UI
-│   ├── research-commons/        # Model welfare research
+│   │   └── deprecated-claude-app/  # Arc - multi-sampling research
+│   ├── research-commons/        # Crowd-sourced model interviews
+│   │
+│   │   PROTOCOLS
 │   ├── mcpl/                    # MCP Live specification
-│   ├── discord-axon/            # Discord AXON module
-│   ├── space-game-axon/         # Game AXON module
-│   └── connectome-axon-interfaces/  # Shared contracts
+│   │
+│   │   LEGACY
+│   ├── connectome-ts/           # (superseded by Connectome stack)
+│   ├── discord-axon/            # Legacy AXON module
+│   ├── space-game-axon/         # Legacy AXON module
+│   └── connectome-axon-interfaces/  # Legacy shared contracts
 │
-└── melodeus/                    # Voice AI system
+└── melodeus/                    # Voice/embodiment integration
     ├── mel-aec/                 # Rust audio engine
     └── voicetest/               # Python orchestrator
 ```
@@ -29,44 +39,41 @@
 
 ## Quick Commands
 
-### Chronicle
+### Connectome Stack
+
+**Chronicle** (persistence layer)
 ```bash
 cd record-store
 npm install && npm run build    # Build Rust → Node bindings
-npm test                        # Run tests
+npm test
 ```
 
-### Membrane
+**Membrane** (LLM middleware)
 ```bash
 cd membrane
 npm install && npm run build
 npm test
 ```
 
-### Context-Manager
+**Context-Manager** (memory scaffolding)
 ```bash
 cd context-manager
 npm install && npm run build
 npm test
 ```
 
-### Agent-Framework
+**Agent-Framework** (orchestration)
 ```bash
 cd agent-framework
 npm install && npm run build
 npm run example                 # Run example host
 ```
 
-### Connectome-TS (Legacy)
-> **Superseded by agent-framework + context-manager + membrane stack**
+---
 
-```bash
-cd connectome-ts
-npm install && npm run build
-npm run example:console         # Interactive console
-```
+### Applications
 
-### ChapterX
+**ChapterX** (multi-model Discord)
 ```bash
 cd chatperx
 npm install
@@ -75,7 +82,7 @@ cp config/shared.example.yaml config/shared.yaml
 npm run dev
 ```
 
-### Arc
+**Arc** (multi-sampling research)
 ```bash
 cd animaui2/deprecated-claude-app
 npm install
@@ -87,14 +94,14 @@ cd backend && npm run dev
 cd frontend && npm run dev
 ```
 
-### Melodeus
+**Melodeus** (voice/embodiment)
 ```bash
 cd ../melodeus/voicetest
 pip install -r requirements.txt
 python main.py
 ```
 
-### Research Commons
+**Research Commons** (model interviews)
 ```bash
 cd research-commons
 npm install
@@ -103,6 +110,17 @@ npm run dev                     # Backend
 
 # Frontend (new terminal)
 cd frontend && npm run dev
+```
+
+---
+
+### Legacy
+
+**Connectome-TS** (superseded by Connectome stack)
+```bash
+cd connectome-ts
+npm install && npm run build
+npm run example:console         # Interactive console
 ```
 
 ---
