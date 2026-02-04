@@ -23,9 +23,9 @@ Infrastructure for long-lived AI agents with persistent identity, memory, and em
 │  (Discord Bot)  │  (Web Chat UI)  │     (Voice AI System)           │
 ├─────────────────┴─────────────────┴─────────────────────────────────┤
 │                        AGENT LAYER                                   │
-├─────────────────┬───────────────────────────────────────────────────┤
-│ agent-framework │              connectome-ts                         │
-│  (Multi-agent)  │         (VEIL state + FLEX components)            │
+├─────────────────────────────────────────────────────────────────────┤
+│                      agent-framework                                 │
+│          (Multi-agent orchestration with pluggable modules)          │
 ├─────────────────┴───────────────────────────────────────────────────┤
 │                     CONTEXT & MEMORY LAYER                           │
 ├─────────────────────────────────────────────────────────────────────┤
@@ -216,7 +216,9 @@ await framework.start();
 
 ---
 
-### Connectome-TS
+### Connectome-TS (Legacy)
+
+> **Note:** Connectome-TS is **superseded** by the agent-framework + context-manager + membrane stack. New development should use those projects instead. Connectome-TS remains documented here for reference and any remaining integrations.
 
 **VEIL-based state management for digital minds.**
 
@@ -228,21 +230,19 @@ await framework.start();
 - **FLEX:** Flat List Execution - priority-ordered component processing
 - **AXON:** Protocol for dynamic component loading
 
-**Component Priority Ranges:**
-| Range | Type | Purpose |
-|-------|------|---------|
-| 0-99 | Modulators | Event preprocessing |
-| 100-199 | Receptors | Event → VEIL |
-| 200-299 | Transforms | VEIL processing |
-| 300-399 | Effectors | External side effects |
-| 400-499 | Maintainers | Persistence, cleanup |
+**Why Superseded:**
+The agent-framework + context-manager + membrane stack provides:
+- Simpler architecture (no VEIL/FLEX learning curve)
+- Better LLM integration via membrane's multi-participant normalization
+- Proven context management with compression strategies
+- Chronicle-based persistence with branching
 
-**Ecosystem:**
+**Legacy Ecosystem:**
 - `discord-axon` - Discord integration module
 - `space-game-axon` - Game environment bridge
 - `connectome-axon-interfaces` - Shared contracts
 
-**Docs:** `../connectome-ts/docs/connectome-ts-reqs.md`, `../connectome-ts/FLEX-ARCHITECTURE-COMPLETE.md`
+**Docs:** `../connectome-ts/docs/connectome-ts-reqs.md`
 
 ---
 
@@ -379,25 +379,33 @@ npm run dev
 ## Dependency Graph
 
 ```
-chronicle ←─────────────────────────────────────┐
-    ↑                                           │
-    │                                           │
-context-manager ←── membrane                    │
-    ↑                   ↑                       │
-    │                   │                       │
-agent-framework ←───────┤                       │
-    ↑                   │                       │
-    │                   │                       │
-    │              ChapterX                     │
-    │                   │                       │
-    │                   ↓                       │
-    │              Melodeus (relay)             │
-    │                                           │
-connectome-ts ←─── connectome-axon-interfaces   │
-    ↑                                           │
-    └── discord-axon, space-game-axon           │
-                                                │
-Arc ──────────────────────────────────(future)──┘
+                    RECOMMENDED STACK
+┌─────────────────────────────────────────────────────┐
+│                                                     │
+│  chronicle ←────────────────────────────────────┐   │
+│      ↑                                          │   │
+│      │                                          │   │
+│  context-manager ←── membrane                   │   │
+│      ↑                   ↑                      │   │
+│      │                   │                      │   │
+│  agent-framework ←───────┤                      │   │
+│      ↑                   │                      │   │
+│      │                   │                      │   │
+│      │              ChapterX                    │   │
+│      │                   │                      │   │
+│      │                   ↓                      │   │
+│      │              Melodeus (relay)            │   │
+│      │                                          │   │
+│  Arc ──────────────────────────────── (future) ─┘   │
+│                                                     │
+└─────────────────────────────────────────────────────┘
+
+                    LEGACY (not recommended)
+┌─────────────────────────────────────────────────────┐
+│  connectome-ts ←─── connectome-axon-interfaces      │
+│      ↑                                              │
+│      └── discord-axon, space-game-axon              │
+└─────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -408,8 +416,8 @@ Arc ─────────────────────────�
 |---------|----------|-----------------|-----------|--------|
 | ChapterX | ✅ | ❌ (uses Discord) | ❌ | Stable |
 | Arc | ✅ (partial) | 🔄 Planned | 🔄 Planned | Active development |
-| agent-framework | ✅ | ✅ | ✅ | Stable |
-| connectome-ts | ❌ (own LLM) | ❌ | ❌ | Stable |
+| agent-framework | ✅ | ✅ | ✅ | **Recommended stack** |
+| connectome-ts | ❌ | ❌ | ❌ | **Legacy** - superseded |
 | Melodeus | ❌ | ❌ | ❌ | Stable (uses relay) |
 
 ---
