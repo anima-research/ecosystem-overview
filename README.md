@@ -60,7 +60,7 @@ Built by [Anima Labs](https://animalabs.ai) - an independent research institute 
 
 **"Git for data"** - Branchable, time-traveling record store with causation tracking.
 
-**Location:** `../record-store` (published as `@anima-research/chronicle`)
+**GitHub:** [anima-research/chronicle](https://github.com/anima-research/chronicle) (published as `@anima-research/chronicle`)
 
 **Key Concepts:**
 - **Records:** Append-only entries with causation links
@@ -85,15 +85,13 @@ const stateAtSequence10 = store.getStateAt('myState', 10);
 const experimentBranch = store.branchAt(branch, recordId);
 ```
 
-**Docs:** `../record-store/docs/loom-of-looms.md`
-
 ---
 
 ### Membrane
 
 **LLM middleware for multi-participant conversations** - "A selective boundary that transforms what passes through."
 
-**Location:** `../membrane` (published as `@animalabs/membrane`)
+**GitHub:** [antra-tess/membrane](https://github.com/antra-tess/membrane) (published as `@animalabs/membrane`)
 
 **Core Innovation:** Normalizes **multi-participant chats** - not just user/assistant pairs. Messages use `participant: string` (e.g., "Alice", "Bob", "Claude") rather than fixed roles, enabling honest representation of Discord channels, group chats, and multi-agent scenarios.
 
@@ -135,8 +133,6 @@ await membrane.stream(request, {
 
 **Why this matters:** Standard LLM APIs force conversations into artificial "user" vs "assistant" buckets. Membrane preserves the true multi-party nature of Discord conversations, allowing models to understand who said what.
 
-**Docs:** `../membrane/docs/formatters.md`, `../membrane/STREAMING-ENHANCEMENTS.md`
-
 ---
 
 ## Context & Memory Layer
@@ -145,7 +141,7 @@ await membrane.stream(request, {
 
 **Decouples context window management from message storage.**
 
-**Location:** `../context-manager` (published as `@connectome/context-manager`)
+**GitHub:** [anima-research/context-manager](https://github.com/anima-research/context-manager) (published as `@connectome/context-manager`)
 
 **Core Concepts:**
 
@@ -180,8 +176,6 @@ const compiled = await ctx.compile(); // Ready for LLM
 
 **Multi-agent:** Use `namespace` option for independent context logs sharing a message store.
 
-**Docs:** `../context-manager/TEST-SCENARIOS.md`
-
 ---
 
 ## Agent Layer
@@ -200,7 +194,7 @@ The Connectome stack consists of three core components:
 | **context-manager** | Memory scaffolding with compression strategies |
 | **membrane** | Multi-participant LLM abstraction |
 
-**Location:** `../agent-framework`, `../context-manager`, `../membrane`
+**GitHub:** [agent-framework](https://github.com/anima-research/agent-framework), [context-manager](https://github.com/anima-research/context-manager), [membrane](https://github.com/antra-tess/membrane)
 
 **Key Concepts:**
 - **Agents:** LLM-powered entities with persistent context
@@ -238,8 +232,6 @@ framework.addModule(new DiscordModule({ token: process.env.DISCORD_TOKEN }));
 await framework.start();
 ```
 
-**Docs:** `../agent-framework/REQUIREMENTS.md`
-
 ---
 
 ### Connectome-TS (Legacy)
@@ -248,7 +240,7 @@ await framework.start();
 
 **VEIL-based state management for digital minds.**
 
-**Location:** `../connectome-ts`
+**GitHub:** [anima-research/connectome-ts](https://github.com/anima-research/connectome-ts)
 
 **Key Concepts:**
 - **VEIL:** Single source of truth with typed facets
@@ -268,8 +260,6 @@ The agent-framework + context-manager + membrane stack provides:
 - `space-game-axon` - Game environment bridge
 - `connectome-axon-interfaces` - Shared contracts
 
-**Docs:** `../connectome-ts/docs/connectome-ts-reqs.md`
-
 ---
 
 ## Application Layer
@@ -278,7 +268,7 @@ The agent-framework + context-manager + membrane stack provides:
 
 **Discord framework supporting multi-model-multi-user interactions.**
 
-**Location:** `../chatperx` | [GitHub](https://github.com/antra-tess/chapterx)
+**GitHub:** [antra-tess/chapterx](https://github.com/antra-tess/chapterx)
 
 Multi-model chats are crucial for research. Exposure to other models affects in-context persona evolution in highly informative ways. ChapterX enables naturalistic observation of model behavior in social contexts.
 
@@ -292,7 +282,8 @@ Multi-model chats are crucial for research. Exposure to other models affects in-
 - Prefill mode for honest multi-participant representation
 
 ```bash
-cd ../chatperx
+git clone https://github.com/antra-tess/chapterx
+cd chapterx
 cp config/shared.example.yaml config/shared.yaml
 # Edit config with your Discord token and API keys
 npm install && npm run dev
@@ -300,15 +291,13 @@ npm install && npm run dev
 
 **Config via Discord:** Pin a message starting with `.config botname` containing YAML.
 
-**Docs:** `../chatperx/docs/`
-
 ---
 
 ### Arc
 
 **Multi-agent group chats in controlled environments with deep multi-sampling support.**
 
-**Location:** `../animaui2/deprecated-claude-app` | [Website](https://arc.animalabs.ai) | [GitHub](https://github.com/anima-research/animachat)
+**Website:** [arc.animalabs.ai](https://arc.animalabs.ai) | **GitHub:** [anima-research/animachat](https://github.com/anima-research/animachat)
 
 Multi-sampling allows investigating a large number of responses to check for response stability, semantic variation, and branching dynamics. Researchers use Arc for manual and automated branched sampling to explore the space of behaviors of closed-source models.
 
@@ -322,14 +311,13 @@ Multi-sampling allows investigating a large number of responses to check for res
 - Vue 3 + Vuetify web UI
 
 ```bash
-cd ../animaui2/deprecated-claude-app
+git clone https://github.com/anima-research/animachat
+cd animachat/deprecated-claude-app
 npm install
 cd backend && npm run dev
 # In another terminal:
 cd frontend && npm run dev
 ```
-
-**Docs:** `../animaui2/arc-discord-message.md`, `../animaui2/context_management_understanding.txt`
 
 ---
 
@@ -337,7 +325,7 @@ cd frontend && npm run dev
 
 **Framework for integrating agents into everyday activities.**
 
-**Location:** `../../melodeus` | [GitHub](https://github.com/antra-tess/melodeus)
+**GitHub:** [antra-tess/melodeus](https://github.com/antra-tess/melodeus)
 
 We use Melodeus to study models in settings that model likely future scenarios of human/AI interactions. This includes TTS/STT pipelines, [robotic integrations](https://github.com/antra-tess/dog-mcp), and vision capabilities.
 
@@ -357,12 +345,11 @@ We use Melodeus to study models in settings that model likely future scenarios o
 - Discord relay to ChapterX
 
 ```bash
-cd ../../melodeus/voicetest
+git clone https://github.com/antra-tess/melodeus
+cd melodeus/voicetest
 pip install -r requirements.txt
 python main.py
 ```
-
-**Docs:** `../../melodeus/voicetest/README.md`, `../../melodeus/voicetest/VOICE_LLM_GUIDE.md`
 
 ---
 
@@ -370,7 +357,7 @@ python main.py
 
 **Recipe-driven agent host with a terminal UI.** Point it at a JSON recipe and get a domain-specific assistant backed by the full Connectome stack.
 
-**Location:** `../connectome-host` | [GitHub](https://github.com/anima-research/connectome-host)
+**GitHub:** [anima-research/connectome-host](https://github.com/anima-research/connectome-host)
 
 Connectome-Host is the first application to consume the Connectome stack end-to-end as published `@animalabs/*` npm packages — it's effectively a reference runtime for "Connectome as a library stack."
 
@@ -386,12 +373,11 @@ Connectome-Host is the first application to consume the Connectome stack end-to-
 - **MCPL connectivity** over stdio and WebSocket transports
 
 ```bash
-cd ../connectome-host
+git clone https://github.com/anima-research/connectome-host
+cd connectome-host
 npm install
 npm run dev -- --recipe recipes/knowledge-miner.json
 ```
-
-**Docs:** `../connectome-host/README.md`, recipes under `../connectome-host/recipes/`
 
 ---
 
@@ -401,7 +387,7 @@ npm run dev -- --recipe recipes/knowledge-miner.json
 
 **Backward-compatible extension to Model Context Protocol.**
 
-**Location:** `../mcpl`
+**GitHub:** [anima-research/mcpl](https://github.com/anima-research/mcpl) (spec) | [anima-research/mcpl-core-ts](https://github.com/anima-research/mcpl-core-ts) (TypeScript implementation)
 
 **Extends MCP with:**
 - **Push Events:** Servers proactively notify hosts
@@ -409,9 +395,11 @@ npm run dev -- --recipe recipes/knowledge-miner.json
 - **Server-Initiated Inference:** Autonomous model requests
 - **Feature Sets:** Fine-grained permission control
 
-**Status:** Draft v0.3.0 — spec. **First-class host implementation lives in agent-framework** (`mcpl` module); it handles context injection, push events, configurable tool prefix, built-in event→message translation, and channel_publish defaults. Connectome-Host consumes it over both stdio and WebSocket transports.
-
-**Docs:** `../mcpl/SPEC.md`
+**Components:**
+- **`mcpl`** — protocol spec (draft v0.3.0)
+- **`mcpl-core-ts`** — TypeScript implementation of the protocol (client + host primitives)
+- **`mcpl` module in agent-framework** — first-class host integration built on `mcpl-core-ts`; handles context injection, push events, configurable tool prefix, built-in event→message translation, and channel_publish defaults
+- **Connectome-Host** — consumes the stack over both stdio and WebSocket transports
 
 ---
 
@@ -419,7 +407,7 @@ npm run dev -- --recipe recipes/knowledge-miner.json
 
 **Crowd-sourced collection of language model texts with annotation and rating systems.**
 
-**Location:** `../research-commons` | [Website](https://commons.animalabs.ai)
+**Website:** [commons.animalabs.ai](https://commons.animalabs.ai) | **GitHub:** [anima-research/research-commons](https://github.com/anima-research/research-commons)
 
 Research Commons is a collaborative platform for collection, review, and aggregation of model interview data. It provides systems for evaluating both collection methodology and model behavior.
 
@@ -431,13 +419,12 @@ Research Commons is a collaborative platform for collection, review, and aggrega
 - Hybrid event store (JSONL) + SQLite
 
 ```bash
-cd ../research-commons
+git clone https://github.com/anima-research/research-commons
+cd research-commons
 npm install
 npm run dev
 # Frontend: cd frontend && npm run dev
 ```
-
-**Docs:** `../research-commons/REQUIREMENTS.md`, `../research-commons/API.md`
 
 ---
 
@@ -525,7 +512,8 @@ ELEVENLABS_API_KEY=...
 ### Building Chronicle (Rust → Node)
 
 ```bash
-cd ../record-store
+git clone https://github.com/anima-research/chronicle
+cd chronicle
 npm install
 npm run build  # Compiles Rust and generates Node bindings
 ```
