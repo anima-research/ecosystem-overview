@@ -11,6 +11,7 @@ Built by [Anima Labs](https://animalabs.ai) - an independent research institute 
 | Study multi-model Discord interactions | [ChapterX](#chapterx) |
 | Explore response variation with branching | [Arc](#arc) |
 | Build long-lived stateful agents | [Connectome](#connectome-agent-framework--context-manager--membrane) |
+| Spin up a recipe-configured agent in a TUI | [Connectome-Host](#connectome-host) |
 | Integrate voice/embodiment | [Melodeus](#melodeus) |
 | Collect and annotate model interviews | [Research Commons](#research-commons) |
 | Understand the storage layer | [Chronicle](#chronicle) |
@@ -20,10 +21,10 @@ Built by [Anima Labs](https://animalabs.ai) - an independent research institute 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        APPLICATION LAYER                             │
-├─────────────────┬─────────────────┬─────────────────────────────────┤
-│   ChapterX      │      Arc        │         Melodeus                │
-│  (Discord Bot)  │  (Web Chat UI)  │     (Voice AI System)           │
-├─────────────────┴─────────────────┴─────────────────────────────────┤
+├──────────────┬──────────────┬──────────────┬───────────────────────┤
+│   ChapterX   │     Arc      │   Melodeus   │   Connectome-Host     │
+│ (Discord Bot)│ (Web Chat UI)│  (Voice AI)  │ (Recipe-driven TUI)   │
+├──────────────┴──────────────┴──────────────┴───────────────────────┤
 │                        AGENT LAYER                                   │
 ├─────────────────────────────────────────────────────────────────────┤
 │                        Connectome                                    │
@@ -156,7 +157,13 @@ await membrane.stream(request, {
 
 **Strategies:**
 - **PassthroughStrategy:** Simple, copies all messages within budget
-- **AutobiographicalStrategy:** LLM-based compression of old messages into summaries
+- **AutobiographicalStrategy:** LLM-based compression of old messages into summaries. Now supports **hierarchical 3-level compression**, per-message truncation, head/recent-window dedup, and uncompressed-chunk passthrough
+- **KnowledgeStrategy:** Domain-aware compression with phase-typed lessons (re-exported from agent-framework as `KnowledgeStrategy` / `KnowledgeConfig` / `PhaseType`)
+
+**Config options:**
+- `isolate` — fully namespaced message store for independent sessions
+- `debugLogContext` — dump the rendered context on every compile (pairs with `DEBUG_CONTEXT` in agent-framework)
+- `maxMessageTokens` — per-message truncation cap, exposed on the `ContextStrategy` interface
 
 ```typescript
 import { ContextManager, AutobiographicalStrategy } from '@connectome/context-manager';
@@ -197,14 +204,21 @@ The Connectome stack consists of three core components:
 
 **Key Concepts:**
 - **Agents:** LLM-powered entities with persistent context
-- **Modules:** Pluggable capability providers (Discord, files, API)
-- **Memory Strategies:** Passthrough, autobiographical compression
+- **Modules:** Pluggable capability providers (Discord, files, API, MCPL)
+- **Memory Strategies:** Passthrough, autobiographical (hierarchical), knowledge
 - **Event Loop:** Non-blocking queue with priority processing
+- **Ephemeral subagents:** Framework-driven short-lived agents with isolated namespaced stores (`runEphemeralToCompletion`), plus zombie detection and recovery
+- **Undo / Redo:** Framework-level undo/redo over inference turns, Chronicle-backed
+- **Abort support:** Cancellation across streaming and `waiting_for_tools` states, with orphan `tool_use` recovery from `max_tokens` truncation
+- **Yielding inference:** Stream segmentation that enforces context budgets mid-stream; `maxStreamTokens` is mutable at runtime
+- **Wake metadata:** `shouldTriggerInference` receives enriched channel-message metadata and `eventType`; caller-agent identity is threaded through tool dispatch
+- **MCPL host:** First-class MCP Live host implementation — context injection hooks, push events, configurable tool prefix, built-in event→message translation, channel_publish defaults
 
 **Built-in Modules:**
-- `discord` - Discord.js integration
-- `files` - File operations with Chronicle storage
-- `api` - WebSocket API events
+- `discord` — Discord.js integration
+- `files` — File operations with Chronicle storage
+- `api` — WebSocket API events
+- `mcpl` — MCP Live client/host wiring
 
 ```typescript
 import { AgentFramework, DiscordModule } from 'agent-framework';
@@ -352,6 +366,35 @@ python main.py
 
 ---
 
+### Connectome-Host
+
+**Recipe-driven agent host with a terminal UI.** Point it at a JSON recipe and get a domain-specific assistant backed by the full Connectome stack.
+
+**Location:** `../connectome-host` | [GitHub](https://github.com/anima-research/connectome-host)
+
+Connectome-Host is the first application to consume the Connectome stack end-to-end as published `@animalabs/*` npm packages — it's effectively a reference runtime for "Connectome as a library stack."
+
+**Recipes:** JSON files declaring system prompt (optionally fetched from a URL), MCP/MCPL servers, modules, and agent settings. Local `mcpl-servers.json` merges over recipe defaults, so users can override without editing the recipe. Bundled recipes include a Zulip knowledge miner, a Knowledge Reviewer, and a multi-source extractor (Zulip + Notion + GitLab).
+
+**Key Features:**
+- **TUI and readline modes** (built on `@opentui/core`)
+- **Subagent fleets** with a visual fleet tree and `Ctrl+B` backgrounding for detachable sync subagents
+- **WorkspaceModule** — unified workspace mount (replaces the older `FilesModule` / `LocalFilesModule` split); per-session gate config with optional workspace version control
+- **EventGate** — event gating that replaced the earlier WakeModule, with inference resuming correctly after async subagent completion
+- **Persistent lessons** — confidence-marked knowledge lessons exported via `/export`, shared across sessions through a global lessons file (e.g. miner produces lessons, reviewer critiques them from the export)
+- **Chronicle-backed undo/redo** with named checkpoints; isolated session management; `/newtopic` command for TUI-level topic interruption
+- **MCPL connectivity** over stdio and WebSocket transports
+
+```bash
+cd ../connectome-host
+npm install
+npm run dev -- --recipe recipes/knowledge-miner.json
+```
+
+**Docs:** `../connectome-host/README.md`, recipes under `../connectome-host/recipes/`
+
+---
+
 ## Protocol & Research
 
 ### MCPL (MCP Live)
@@ -366,7 +409,7 @@ python main.py
 - **Server-Initiated Inference:** Autonomous model requests
 - **Feature Sets:** Fine-grained permission control
 
-**Status:** Draft v0.3.0
+**Status:** Draft v0.3.0 — spec. **First-class host implementation lives in agent-framework** (`mcpl` module); it handles context injection, push events, configurable tool prefix, built-in event→message translation, and channel_publish defaults. Connectome-Host consumes it over both stdio and WebSocket transports.
 
 **Docs:** `../mcpl/SPEC.md`
 
@@ -410,12 +453,14 @@ npm run dev
 │  context-manager (memory) ←── membrane (LLM)        │
 │      ↑                            ↑                 │
 │      │                            │                 │
-│  agent-framework ←────────────────┤                 │
-│                                   │                 │
-│                              ChapterX               │
-│                                   │                 │
-│                                   ↓                 │
-│                              Melodeus               │
+│  agent-framework (+ MCPL host) ←──┤                 │
+│      ↑                            │                 │
+│      ├── ChapterX ────────────────┤                 │
+│      │       │                    │                 │
+│      │       ↓                    │                 │
+│      │   Melodeus                 │                 │
+│      │                            │                 │
+│      └── Connectome-Host (recipe-driven TUI)        │
 │                                                     │
 │  Arc ─────────────────────────────── (future) ──────│
 │                                                     │
@@ -439,6 +484,7 @@ npm run dev
 | ChapterX | membrane | Stable |
 | Arc | membrane (partial), own context | Active development |
 | Melodeus | membrane (via ChapterX relay) | Stable |
+| Connectome-Host | full Connectome stack via `@animalabs/*` packages | Active development |
 | Research Commons | standalone | Stable |
 | connectome-ts | legacy | **Superseded** by Connectome |
 
