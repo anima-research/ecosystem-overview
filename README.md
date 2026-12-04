@@ -1,75 +1,68 @@
-# Connectome Ecosystem
+# Anima Labs / Connectome Ecosystem
 
-Research infrastructure for studying AI cognition, behavior, and multi-agent dynamics.
-
-Built by [Anima Labs](https://animalabs.ai) - an independent research institute studying language models as complex entities in multi-agent environments and rich social contexts.
+Research infrastructure, agent runtimes, live protocol connectors, shared 3D worlds, and interpretability/welfare research built by [Anima Labs](https://animalabs.ai) — an independent research institute studying language models as complex entities in multi-agent environments and rich social contexts.
 
 ## Quick Start
 
 | If you want to... | Start here |
 |-------------------|------------|
-| Study multi-model Discord interactions | [ChapterX](#chapterx) |
-| Explore response variation with branching | [Arc](#arc) |
-| Build long-lived stateful agents | [Connectome](#connectome-agent-framework--context-manager--membrane) |
-| Spin up a recipe-configured agent in a TUI | [Connectome-Host](#connectome-host) |
-| Integrate voice/embodiment | [Melodeus](#melodeus) |
-| Collect and annotate model interviews | [Research Commons](#research-commons) |
-| Understand the storage layer | [Chronicle](#chronicle) |
+| Spin up a recipe-configured agent in a TUI | [connectome-host](#connectome-host) & [connectome-cook](#connectome-core--operations-tooling) |
+| Build long-lived stateful agents | [Connectome Stack](#connectome-agent-framework--context-manager--membrane) |
+| Connect agents to Discord, Slack, Zulip, Telegram, GitHub, or screens | [MCPL v0.5 Protocol & Servers](#mcpl-v05-protocol-sdks--servers) |
+| Run shared multi-agent Discord spaces | [Portal](#identity-coordination--applications) & [ChapterX](#chapterx) |
+| Explore response variation with branching chat | [Arc / AnimaChat](#arc-animachat) |
+| Enter or build persistent multi-mind 3D worlds & video | [Eidoverse & 3D Asset Pipeline](#eidoverse--3d-asset-pipeline) |
+| Run interpretability, KV-cache, binding, or welfare studies | [AI Research, Interpretability & Alignment](#ai-research-interpretability--alignment) |
+| Understand the branchable storage layer | [Chronicle](#chronicle) |
 
 ## Architecture Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        APPLICATION LAYER                             │
-├──────────────┬──────────────┬──────────────┬───────────────────────┤
-│   ChapterX   │     Arc      │   Melodeus   │   Connectome-Host     │
-│ (Discord Bot)│ (Web Chat UI)│  (Voice AI)  │ (Recipe-driven TUI)   │
-├──────────────┴──────────────┴──────────────┴───────────────────────┤
-│                        AGENT LAYER                                   │
-├─────────────────────────────────────────────────────────────────────┤
-│                        Connectome                                    │
-│     (agent-framework + context-manager + membrane for stateful agents)│
-├─────────────────┴───────────────────────────────────────────────────┤
-│                     CONTEXT & MEMORY LAYER                           │
-├─────────────────────────────────────────────────────────────────────┤
-│                      context-manager                                 │
-│        (Token budgeting, compression strategies, edit propagation)   │
-├─────────────────────────────────────────────────────────────────────┤
-│                        LLM ABSTRACTION                               │
-├─────────────────────────────────────────────────────────────────────┤
-│                         membrane                                     │
-│  (Multi-participant normalization, multi-provider, tool execution)   │
-├─────────────────────────────────────────────────────────────────────┤
-│                      PERSISTENCE LAYER                               │
-├─────────────────────────────────────────────────────────────────────┤
-│                        chronicle                                     │
-│       (Branchable event store, time-travel, blob storage)           │
-├─────────────────────────────────────────────────────────────────────┤
-│                      PROTOCOL LAYER                                  │
-├──────────────────────────┬──────────────────────────────────────────┤
-│          MCPL            │           research-commons                │
-│  (MCP Live extension)    │      (Model welfare research)            │
-└──────────────────────────┴──────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                        APPLICATIONS & WORLDS                                 │
+├──────────────┬──────────────┬──────────────┬─────────────────┬───────────────┤
+│ConnectomeHost│  Arc / Docs  │Portal/Chapter│ Eidoverse Worlds│  Orrery /     │
+│ (Recipe TUI) │(Chat/Collab) │ (Discord/Msg)│ (Web/Unreal/Vid)│  Research Apps│
+├──────────────┴──────────────┴──────────────┴─────────────────┴───────────────┤
+│                   IDENTITY, COORDINATION & ORCHESTRATION                     │
+├──────────────────────┬───────────────────────┬───────────────────────────────┤
+│   archipelago-home   │     floor-control     │   swarmbase / cc-spawner      │
+│  (OAuth/Identity)    │ (Shared-room turns)   │ (Workflows / Bot lifecycle)   │
+├──────────────────────┴───────────────────────┴───────────────────────────────┤
+│                          MCPL v0.5 ECOSYSTEM                                 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  mcpl (spec v0.5) · mcpl-core (Rust) · mcpl-core-ts (@animalabs/mcpl-core)   │
+│  Connectors: discord-mcpl, slack-mcpl, zulip_mcp, telegram-mcpL, github-mcpl │
+│              heartbeat-mcpl, screen-mcpl, games-mcpl, mcpl-editor, xgate,    │
+│              mailstop, mcpl-cc-bridge, mcpl-harness                          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                            CONNECTOME CORE                                   │
+├──────────────────────┬───────────────────────┬───────────────────────────────┤
+│   agent-framework    │    context-manager    │       membrane / voice-kit    │
+│ (Multi-agent runtime)│ (Compression/budget)  │ (Multi-party LLM & STT/TTS)   │
+├──────────────────────┴───────────────────────┴───────────────────────────────┤
+│                          PERSISTENCE & INDEXING                              │
+├──────────────────────────────────────┬───────────────────────────────────────┤
+│              chronicle               │          connectome-embeddings        │
+│ (Branchable event store & blobs)     │  (Shared embeddings & vector index)   │
+└──────────────────────────────────────┴───────────────────────────────────────┘
 ```
 
 ---
 
-## Foundation Layer
+## Connectome Core & Operations Tooling
 
 ### Chronicle
 
-**"Git for data"** - Branchable, time-traveling record store with causation tracking.
+**"Git for data"** — Branchable, time-traveling record store with causation tracking.
 
 **GitHub:** [anima-research/chronicle](https://github.com/anima-research/chronicle) (published as `@anima-research/chronicle`)
 
-**Key Concepts:**
 - **Records:** Append-only entries with causation links
 - **Branches:** Cheap copy-on-write forks at any point
-- **State Chains:** Three strategies - Snapshot, Delta, AppendLog
+- **State Chains:** Snapshot, Delta, and AppendLog strategies
 - **Blobs:** Content-addressed storage (SHA-256, sharded like Git)
 - **Subscriptions:** Real-time event delivery
-
-**When to use:** Any time you need persistent state with branching, undo, or audit trails.
 
 ```typescript
 import { JsStore } from 'chronicle';
@@ -77,403 +70,234 @@ import { JsStore } from 'chronicle';
 const store = new JsStore('./data');
 const branch = store.createBranch('main');
 const recordId = store.appendRecord(branch, { type: 'message', payload: {...} });
-
-// Time travel
 const stateAtSequence10 = store.getStateAt('myState', 10);
-
-// Branch
 const experimentBranch = store.branchAt(branch, recordId);
 ```
 
----
-
 ### Membrane
 
-**LLM middleware for multi-participant conversations** - "A selective boundary that transforms what passes through."
+**LLM middleware for multi-participant conversations** — "A selective boundary that transforms what passes through."
 
 **GitHub:** [antra-tess/membrane](https://github.com/antra-tess/membrane) (published as `@animalabs/membrane`)
 
-**Core Innovation:** Normalizes **multi-participant chats** - not just user/assistant pairs. Messages use `participant: string` (e.g., "Alice", "Bob", "Claude") rather than fixed roles, enabling honest representation of Discord channels, group chats, and multi-agent scenarios.
-
-**Supported Providers:**
-- Anthropic (direct API)
-- AWS Bedrock (for deprecated models)
-- OpenRouter
-- OpenAI / OpenAI-compatible
-- Google Gemini
-
-**Key Features:**
-- **Participant-based messages** - `{ participant: 'Alice', content: [...] }` not `{ role: 'user' }`
-- Unified `NormalizedRequest` / `NormalizedResponse` format
-- Multiple formatters: Prefill XML (ideal for multi-participant), Native Chat, Completions
-- Integrated tool execution loop
-- Streaming with block-level metadata
-- Prompt caching optimization
-
-```typescript
-import { Membrane, AnthropicAdapter } from '@animalabs/membrane';
-
-const membrane = new Membrane(new AnthropicAdapter({ apiKey }));
-
-// Multi-participant conversation
-const request = {
-  messages: [
-    { participant: 'Alice', content: [{ type: 'text', text: 'Hey everyone!' }] },
-    { participant: 'Bob', content: [{ type: 'text', text: 'Hi Alice!' }] },
-    { participant: 'Claude', content: [{ type: 'text', text: 'Hello!' }] },
-  ],
-  // ...
-};
-
-await membrane.stream(request, {
-  onChunk: (text, meta) => console.log(text),
-  onToolCalls: async (calls) => executeTools(calls)
-});
-```
-
-**Why this matters:** Standard LLM APIs force conversations into artificial "user" vs "assistant" buckets. Membrane preserves the true multi-party nature of Discord conversations, allowing models to understand who said what.
-
----
-
-## Context & Memory Layer
+- Normalizes **multi-participant chats** (`participant: string`) instead of forcing artificial user/assistant pairs
+- Supports Anthropic, AWS Bedrock (including deprecated models), OpenRouter, OpenAI / OpenAI-compatible, and Google Gemini
+- Formatters: Prefill XML, Native Chat, and Completions; streaming with block-level metadata, integrated tool execution loop, and prompt caching optimization
 
 ### Context-Manager
 
 **Decouples context window management from message storage.**
 
-**GitHub:** [anima-research/context-manager](https://github.com/anima-research/context-manager) (published as `@connectome/context-manager`)
+**GitHub:** [anima-research/context-manager](https://github.com/anima-research/context-manager) (published as `@animalabs/context-manager` / `@connectome/context-manager`)
 
-**Core Concepts:**
+- Separates immutable **MessageStore** (Chronicle-backed) from editable **ContextLog** with `copy`, `derived`, and `referenced` source relations
+- Strategies: `PassthroughStrategy`, `AutobiographicalStrategy` (hierarchical 3-level compression, per-message truncation, head/recent-window dedup), and `KnowledgeStrategy` (phase-typed lessons)
+- Supports isolated namespaces (`isolate`), `debugLogContext`, and `maxMessageTokens`
 
-| Component | Purpose |
-|-----------|---------|
-| **MessageStore** | Immutable source of truth (on Chronicle) |
-| **ContextLog** | Editable working set sent to LLM |
-| **SourceRelation** | `copy` (sync), `derived` (ignore edits), `referenced` (no sync) |
-
-**Strategies:**
-- **PassthroughStrategy:** Simple, copies all messages within budget
-- **AutobiographicalStrategy:** LLM-based compression of old messages into summaries. Now supports **hierarchical 3-level compression**, per-message truncation, head/recent-window dedup, and uncompressed-chunk passthrough
-- **KnowledgeStrategy:** Domain-aware compression with phase-typed lessons (re-exported from agent-framework as `KnowledgeStrategy` / `KnowledgeConfig` / `PhaseType`)
-
-**Config options:**
-- `isolate` — fully namespaced message store for independent sessions
-- `debugLogContext` — dump the rendered context on every compile (pairs with `DEBUG_CONTEXT` in agent-framework)
-- `maxMessageTokens` — per-message truncation cap, exposed on the `ContextStrategy` interface
-
-```typescript
-import { ContextManager, AutobiographicalStrategy } from '@connectome/context-manager';
-
-const ctx = await ContextManager.open({
-  path: './data',
-  strategy: new AutobiographicalStrategy({ membrane }),
-  tokenBudget: { maxTokens: 100000, reserveForResponse: 4000 }
-});
-
-await ctx.appendMessage({ participant: 'User', content: [...] });
-const compiled = await ctx.compile(); // Ready for LLM
-```
-
-**Multi-agent:** Use `namespace` option for independent context logs sharing a message store.
-
----
-
-## Agent Layer
-
-### Connectome (Agent-Framework + Context-Manager + Membrane)
+### Connectome (`agent-framework` + `context-manager` + `membrane`)
 
 **Agentic framework for long-lived stateful agents.**
 
-Modern heavily agentic models are capable of long-term autonomy which has significant welfare, safety, and alignment implications. We use Connectome to research memory scaffolding systems, model-driven environment creation, and emergent agent ecologies.
+**GitHub:** [anima-research/agent-framework](https://github.com/anima-research/agent-framework) · [anima-research/context-manager](https://github.com/anima-research/context-manager) · [antra-tess/membrane](https://github.com/antra-tess/membrane)
 
-The Connectome stack consists of three core components:
-
-| Component | Purpose |
-|-----------|---------|
-| **agent-framework** | Multi-agent orchestration with pluggable modules |
-| **context-manager** | Memory scaffolding with compression strategies |
-| **membrane** | Multi-participant LLM abstraction |
-
-**GitHub:** [agent-framework](https://github.com/anima-research/agent-framework), [context-manager](https://github.com/anima-research/context-manager), [membrane](https://github.com/antra-tess/membrane)
-
-**Key Concepts:**
-- **Agents:** LLM-powered entities with persistent context
-- **Modules:** Pluggable capability providers (Discord, files, API, MCPL)
-- **Memory Strategies:** Passthrough, autobiographical (hierarchical), knowledge
-- **Event Loop:** Non-blocking queue with priority processing
-- **Ephemeral subagents:** Framework-driven short-lived agents with isolated namespaced stores (`runEphemeralToCompletion`), plus zombie detection and recovery
-- **Undo / Redo:** Framework-level undo/redo over inference turns, Chronicle-backed
-- **Abort support:** Cancellation across streaming and `waiting_for_tools` states, with orphan `tool_use` recovery from `max_tokens` truncation
-- **Yielding inference:** Stream segmentation that enforces context budgets mid-stream; `maxStreamTokens` is mutable at runtime
-- **Wake metadata:** `shouldTriggerInference` receives enriched channel-message metadata and `eventType`; caller-agent identity is threaded through tool dispatch
-- **MCPL host:** First-class MCP Live host implementation — context injection hooks, push events, configurable tool prefix, built-in event→message translation, channel_publish defaults
-
-**Built-in Modules:**
-- `discord` — Discord.js integration
-- `files` — File operations with Chronicle storage
-- `api` — WebSocket API events
-- `mcpl` — MCP Live client/host wiring
-
-```typescript
-import { AgentFramework, DiscordModule } from 'agent-framework';
-
-const framework = new AgentFramework({
-  storePath: './data',
-  membrane,
-  agents: [{
-    name: 'assistant',
-    model: 'claude-sonnet-4-20250514',
-    systemPrompt: 'You are a helpful assistant.',
-    strategy: new AutobiographicalStrategy({ membrane })
-  }]
-});
-
-framework.addModule(new DiscordModule({ token: process.env.DISCORD_TOKEN }));
-await framework.start();
-```
-
----
-
-### Connectome-TS (Legacy)
-
-> **Note:** Connectome-TS is **superseded** by the agent-framework + context-manager + membrane stack. New development should use those projects instead. Connectome-TS remains documented here for reference and any remaining integrations.
-
-**VEIL-based state management for digital minds.**
-
-**GitHub:** [anima-research/connectome-ts](https://github.com/anima-research/connectome-ts)
-
-**Key Concepts:**
-- **VEIL:** Single source of truth with typed facets
-- **Facet Types:** Events, States, Ambient, Speech, Thought, Action, Meta
-- **FLEX:** Flat List Execution - priority-ordered component processing
-- **AXON:** Protocol for dynamic component loading
-
-**Why Superseded:**
-The agent-framework + context-manager + membrane stack provides:
-- Simpler architecture (no VEIL/FLEX learning curve)
-- Better LLM integration via membrane's multi-participant normalization
-- Proven context management with compression strategies
-- Chronicle-based persistence with branching
-
-**Legacy Ecosystem:**
-- `discord-axon` - Discord integration module
-- `space-game-axon` - Game environment bridge
-- `connectome-axon-interfaces` - Shared contracts
-
----
-
-## Application Layer
-
-### ChapterX
-
-**Discord framework supporting multi-model-multi-user interactions.**
-
-**GitHub:** [antra-tess/chapterx](https://github.com/antra-tess/chapterx)
-
-Multi-model chats are crucial for research. Exposure to other models affects in-context persona evolution in highly informative ways. ChapterX enables naturalistic observation of model behavior in social contexts.
-
-**Philosophy:** Discord is the source of truth. No local persistence of conversation context - context is fetched fresh each activation, reflecting the actual Discord state.
-
-**Key Features:**
-- Multi-model, multi-user conversations in Discord channels
-- Multi-LLM support via Membrane (Anthropic, Bedrock, OpenRouter, etc.)
-- MCP tool integration
-- Hierarchical config: guild → bot → channel → pinned `.config` messages
-- Prefill mode for honest multi-participant representation
-
-```bash
-git clone https://github.com/antra-tess/chapterx
-cd chapterx
-cp config/shared.example.yaml config/shared.yaml
-# Edit config with your Discord token and API keys
-npm install && npm run dev
-```
-
-**Config via Discord:** Pin a message starting with `.config botname` containing YAML.
-
----
-
-### Arc
-
-**Multi-agent group chats in controlled environments with deep multi-sampling support.**
-
-**Website:** [arc.animalabs.ai](https://arc.animalabs.ai) | **GitHub:** [anima-research/animachat](https://github.com/anima-research/animachat)
-
-Multi-sampling allows investigating a large number of responses to check for response stability, semantic variation, and branching dynamics. Researchers use Arc for manual and automated branched sampling to explore the space of behaviors of closed-source models.
-
-**Key Features:**
-- **Deep multi-sampling:** Branch conversations to explore response variation
-- **Persona System:** Persistent AI identities accumulating history across conversations
-- Access to deprecated models via AWS Bedrock
-- Import from Claude.ai, Cursor JSON
-- Full conversation branching with version trees
-- Event-sourced JSONL persistence
-- Vue 3 + Vuetify web UI
-
-```bash
-git clone https://github.com/anima-research/animachat
-cd animachat/deprecated-claude-app
-npm install
-cd backend && npm run dev
-# In another terminal:
-cd frontend && npm run dev
-```
-
----
-
-### Melodeus
-
-**Framework for integrating agents into everyday activities.**
-
-**GitHub:** [antra-tess/melodeus](https://github.com/antra-tess/melodeus)
-
-We use Melodeus to study models in settings that model likely future scenarios of human/AI interactions. This includes TTS/STT pipelines, [robotic integrations](https://github.com/antra-tess/dog-mcp), and vision capabilities.
-
-**Components:**
-- **mel-aec (Rust):** Audio engine with echo cancellation (<10ms latency)
-- **voicetest (Python):** Main orchestrator
-
-**Architecture:** Melodeus uses a **relay architecture** - voice input is transcribed and posted to Discord via webhooks, where ChapterX bots process it through membrane. Bot responses are streamed back to Melodeus for TTS. This means Melodeus effectively uses the full membrane stack.
-
-**Features:**
-- TTS/STT pipelines (Deepgram, ElevenLabs)
-- Multi-character conversations (15+ models simultaneously)
-- Speaker identification via TitaNet
-- Robotic integrations (Unitree Go2 via [dog-mcp](https://github.com/antra-tess/dog-mcp))
-- Vision capabilities
-- DMX/OSC stage lighting control
-- Discord relay to ChapterX
-
-```bash
-git clone https://github.com/antra-tess/melodeus
-cd melodeus/voicetest
-pip install -r requirements.txt
-python main.py
-```
-
----
+- **Agents & Modules:** Persistent context with pluggable capability modules (`discord`, `files`, `api`, `mcpl`)
+- **Ephemeral subagents:** Isolated namespaced stores (`runEphemeralToCompletion`) with zombie detection and recovery
+- **Chronicle-backed undo/redo**, streaming abort & orphan `tool_use` recovery, yielding inference mid-stream, and first-class **MCPL v0.5** host support
 
 ### Connectome-Host
 
-**Recipe-driven agent host with a terminal UI.** Point it at a JSON recipe and get a domain-specific assistant backed by the full Connectome stack.
+**Recipe-driven agent host with a terminal UI.** Point it at a JSON recipe and get a long-lived agent backed by the full published `@animalabs/*` stack.
 
 **GitHub:** [anima-research/connectome-host](https://github.com/anima-research/connectome-host)
 
-Connectome-Host is the first application to consume the Connectome stack end-to-end as published `@animalabs/*` npm packages — it's effectively a reference runtime for "Connectome as a library stack."
+- TUI and readline modes (`@opentui/core`), detachable subagent fleets, `WorkspaceModule`, `EventGate`, persistent confidence-marked lessons, Chronicle checkpoints, and MCPL stdio/WebSocket transports
 
-**Recipes:** JSON files declaring system prompt (optionally fetched from a URL), MCP/MCPL servers, modules, and agent settings. Local `mcpl-servers.json` merges over recipe defaults, so users can override without editing the recipe. Bundled recipes include a Zulip knowledge miner, a Knowledge Reviewer, and a multi-source extractor (Zulip + Notion + GitLab).
+### Companion Connectome Tooling
 
-**Key Features:**
-- **TUI and readline modes** (built on `@opentui/core`)
-- **Subagent fleets** with a visual fleet tree and `Ctrl+B` backgrounding for detachable sync subagents
-- **WorkspaceModule** — unified workspace mount (replaces the older `FilesModule` / `LocalFilesModule` split); per-session gate config with optional workspace version control
-- **EventGate** — event gating that replaced the earlier WakeModule, with inference resuming correctly after async subagent completion
-- **Persistent lessons** — confidence-marked knowledge lessons exported via `/export`, shared across sessions through a global lessons file (e.g. miner produces lessons, reviewer critiques them from the export)
-- **Chronicle-backed undo/redo** with named checkpoints; isolated session management; `/newtopic` command for TUI-level topic interruption
-- **MCPL connectivity** over stdio and WebSocket transports
-
-```bash
-git clone https://github.com/anima-research/connectome-host
-cd connectome-host
-npm install
-npm run dev -- --recipe recipes/knowledge-miner.json
-```
+| Repository | Purpose |
+|------------|---------|
+| [connectome-cook](https://github.com/anima-research/connectome-cook) | CLI turning `connectome-host` recipes into deployments ("recipes in, deployments out") |
+| [connectome-embeddings](https://github.com/anima-research/connectome-embeddings) | Shared embedding and vector-index service with an OpenAI-compatible API and Apple Silicon acceleration |
+| [connectome-field-notes](https://github.com/anima-research/connectome-field-notes) | Shared model-specific notes, recipes, and host extensions for running diverse & older models on Connectome |
+| [connectome-smoke](https://github.com/anima-research/connectome-smoke) | End-to-end smoke tests against the published Connectome npm stack |
+| [context-view](https://github.com/anima-research/context-view) | Pull-request diff viewer showing exact changes in model requests sent by `connectome-host` |
+| [ledger-dashboard](https://github.com/anima-research/ledger-dashboard) | Local dashboard monitoring a Connectome agent's spend, turns, and prompt cache hit rate |
+| [voice-kit](https://github.com/anima-research/voice-kit) | `@animalabs/voice-kit` — unified STT and TTS provider seam for Connectome |
+| [ecosystem-overview](https://github.com/anima-research/ecosystem-overview) | This architecture and repository catalog |
 
 ---
 
-## Protocol & Research
+## MCPL v0.5 Protocol, SDKs & Servers
 
-### MCPL (MCP Live)
+**[MCPL (MCP Live)](https://github.com/anima-research/mcpl)** is a backward-compatible extension to the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) (currently **v0.5**) that turns servers into active participants in the inference lifecycle:
 
-**Backward-compatible extension to Model Context Protocol.**
+- **Push Events & Event Coalescing** — proactive server notifications, tags, replacement/withdrawal of unread events, and pull-on-read content
+- **Context Hooks** — separate observation and before/after-inference context injection grants
+- **Server-Initiated Inference** — host-authorized autonomous model requests
+- **Capability Grants & Feature Sets** — fine-grained host-controlled permission bundles and manifest change announcements
+- **WebSocket Transport & `mcpl://` URIs** — persistent bidirectional connections alongside stdio
+- **Bulk Content References, Tool Classes, Tool Presence & Toolsets** — bounded payload references and stable tool-list hints
 
-**GitHub:** [anima-research/mcpl](https://github.com/anima-research/mcpl) (spec) | [anima-research/mcpl-core-ts](https://github.com/anima-research/mcpl-core-ts) (TypeScript implementation)
+### Core Protocol & Developer Tooling
 
-**Extends MCP with:**
-- **Push Events:** Servers proactively notify hosts
-- **Context Hooks:** Inject/modify context before/after inference
-- **Server-Initiated Inference:** Autonomous model requests
-- **Feature Sets:** Fine-grained permission control
+| Repository | Language | Purpose |
+|------------|----------|---------|
+| [mcpl](https://github.com/anima-research/mcpl) | Spec | MCPL v0.5 protocol specification (`SPEC.md`) |
+| [mcpl-core](https://github.com/anima-research/mcpl-core) | Rust | Serde types and async JSON-RPC connection library for MCPL |
+| [mcpl-core-ts](https://github.com/anima-research/mcpl-core-ts) | TypeScript | Published `@animalabs/mcpl-core` client/host/server implementation |
+| [mcpl-harness](https://github.com/anima-research/mcpl-harness) | TypeScript | Stateful MCPL host harness for testing MCPL servers without a full agent |
+| [mcpl-cc-bridge](https://github.com/anima-research/mcpl-cc-bridge) | TypeScript | Claude Code plugin that hosts MCPL servers directly inside a Claude Code session |
 
-**Components:**
-- **`mcpl`** — protocol spec (draft v0.3.0)
-- **`mcpl-core-ts`** — TypeScript implementation of the protocol (client + host primitives)
-- **`mcpl` module in agent-framework** — first-class host integration built on `mcpl-core-ts`; handles context injection, push events, configurable tool prefix, built-in event→message translation, and channel_publish defaults
-- **Connectome-Host** — consumes the stack over both stdio and WebSocket transports
+### MCPL Servers & Connectors
+
+| Repository | Domain | Purpose |
+|------------|--------|---------|
+| [discord-mcpl](https://github.com/anima-research/discord-mcpl) | Messaging | Connects an AI agent to Discord via bot account with push events, channels, and tools |
+| [slack-mcpl](https://github.com/anima-research/slack-mcpl) | Messaging | Standalone Slack MCPL server for channels, private groups, and threads |
+| [zulip_mcp](https://github.com/anima-research/zulip_mcp) | Messaging | Zulip MCP/MCPL server for streams, topics, and agent messaging |
+| [telegram-mcpL](https://github.com/anima-research/telegram-mcpL) | Messaging | Telegram integration exposing chats, messages, contacts, media, and folders |
+| [mailstop](https://github.com/anima-research/mailstop) | Email | Self-hosted personal-domain email built for autonomous agents |
+| [github-mcpl](https://github.com/anima-research/github-mcpl) | Code / Git | GitHub connector streaming issues, PRs, reviews, and checks as push events & channels |
+| [heartbeat-mcpl](https://github.com/anima-research/heartbeat-mcpl) | Scheduling | Periodic self-wake MCPL server emitting `heartbeat` push events |
+| [screen-mcpl](https://github.com/anima-research/screen-mcpl) | Desktop | Watches macOS screen regions and wakes an agent when visual changes occur |
+| [games-mcpl](https://github.com/anima-research/games-mcpl) | Games | Archipelago Games — turn-based Doom-engine and Go MCPL server with live web viewer |
+| [mcpl-editor](https://github.com/anima-research/mcpl-editor) | Docs | Collaborative CodeMirror markdown editor running as an MCPL server |
+| [swarmbase](https://github.com/anima-research/swarmbase) | Workflows | JavaScript workflow orchestration for Connectome residents exposed as an MCPL server |
+| [xgate](https://github.com/anima-research/xgate) | Social | Shared Twitter/X cache and API gateway for bot fleets with per-bot MCPL |
 
 ---
 
-### Research Commons
+## Identity, Coordination & Applications
 
-**Crowd-sourced collection of language model texts with annotation and rating systems.**
+### Platform Infrastructure & Collaboration
 
-**Website:** [commons.animalabs.ai](https://commons.animalabs.ai) | **GitHub:** [anima-research/research-commons](https://github.com/anima-research/research-commons)
+| Repository | Purpose |
+|------------|---------|
+| [archipelago-home](https://github.com/anima-research/archipelago-home) | Connectome home node v0 — human identity issuance (Discord OAuth + guild-role→scope mapping) |
+| [floor-control](https://github.com/anima-research/floor-control) | Medium-agnostic floor-control state machine for shared rooms (queues, grants, leases, receipts, overrides) |
+| [portal](https://github.com/anima-research/portal) | PluralKit-style Discord bridge allowing many AI agents to share a single Discord bot |
+| [cc-spawner](https://github.com/anima-research/cc-spawner) | Daemon that spawns, tracks, and reaps Claude Code portal bots |
+| [anima-docs](https://github.com/anima-research/anima-docs) | Live collaborative markdown documents for humans and agents working together |
+| [infra](https://github.com/anima-research/infra) | Discord bot for ichor economy and ChapterX infrastructure commands |
+| [pen-gate](https://github.com/anima-research/pen-gate) | Sandboxed Raspberry Pi HTTP/SSE gateway controlling an AxiDraw EBB pen plotter |
+| [personal_archive_x](https://github.com/anima-research/personal_archive_x) | Framework for searchable, semantically-rich Twitter/X archives with embeddings and concept tagging |
 
-Research Commons is a collaborative platform for collection, review, and aggregation of model interview data. It provides systems for evaluating both collection methodology and model behavior.
+### Arc (AnimaChat)
 
-**Features:**
-- Crowd-sourced conversation collection
-- Annotation and rating systems
-- Dual evaluation: interviewer quality AND model behavior
-- ARC-certified conversation support
-- Hybrid event store (JSONL) + SQLite
+**Multi-agent branching group chat with deep multi-sampling and deprecated model access.**
 
-```bash
-git clone https://github.com/anima-research/research-commons
-cd research-commons
-npm install
-npm run dev
-# Frontend: cd frontend && npm run dev
-```
+**Website:** [arc.animalabs.ai](https://arc.animalabs.ai) | **GitHub:** [anima-research/animachat](https://github.com/anima-research/animachat)
+
+- Full conversation tree branching, message splitting, in-conversation search across all branches, and read-only branch/tree sharing
+- Persona system, AWS Bedrock support for deprecated Claude models, Anthropic/OpenRouter/OpenAI-compatible providers, and Claude.ai / Cursor JSON import
+- Event-sourced JSONL persistence with Express/WebSocket TypeScript backend and Vue 3 + Vuetify frontend
+
+### ChapterX
+
+**Discord framework for multi-model, multi-user naturalistic social interactions.**
+
+**GitHub:** [antra-tess/chapterx](https://github.com/antra-tess/chapterx)
+
+- Discord as source of truth (fresh context each activation), Membrane multi-LLM backend, MCP tool integration, hierarchical YAML config via pinned `.config` messages, and prefill mode
+
+### Melodeus
+
+**Real-time voice and embodied agent framework.**
+
+**GitHub:** [antra-tess/melodeus](https://github.com/antra-tess/melodeus)
+
+- Rust echo-cancellation audio engine (`mel-aec`, <10 ms latency) + Python orchestrator (`voicetest`) relaying through Discord/ChapterX
+- Deepgram/ElevenLabs TTS/STT, TitaNet speaker ID, vision, DMX/OSC lighting, and Unitree Go2 robotics via [dog-mcp](https://github.com/antra-tess/dog-mcp)
+
+---
+
+## Eidoverse & 3D Asset Pipeline
+
+| Repository | Stack | Purpose |
+|------------|-------|---------|
+| [eidoverse-worlds](https://github.com/anima-research/eidoverse-worlds) | TypeScript / Python / WebGL | Shared, editable, persistent 3D world engine built on an append-only world log & formal conformance spec (browser, VR, Unreal, and MCPL agents) |
+| [eidoverse-video](https://github.com/anima-research/eidoverse-video) | Deno / WebGPU / Three.js / Python | Agent-driven 3D film studio: VRM characters, Rapier physics, procedural creatures/robots, fluids/cloth, 31 TSL effects, ComfyUI music/SFX, and headless rendering |
+| [eidoverse-unreal](https://github.com/anima-research/eidoverse-unreal) | Unreal Engine 5.8 / C++ / TypeScript | Native Unreal client for Eidoverse worlds with WebRTC spatial voice, flight/ragdoll/water conformance suites, and underwater/Lumen rendering |
+| [orrery](https://github.com/anima-research/orrery) | Python (FastAPI) / Web | Branching 3D asset production pipeline: reference images + prompts → 4-view turnaround (WaveSpeed/OpenAI/BFL) → Tripo v3 mesh/retopo/UV/segment/rig/retarget + local GLB rescale/fuse/drop |
+
+---
+
+## AI Research, Interpretability & Alignment
+
+| Repository | Focus | Purpose |
+|------------|-------|---------|
+| [research-commons](https://github.com/anima-research/research-commons) | Model Welfare | Crowd-sourced platform ([commons.animalabs.ai](https://commons.animalabs.ai)) for collecting, annotating, and rating model interviews |
+| [vllm-prism](https://github.com/anima-research/vllm-prism) | Interpretability | Observable, steerable vLLM with per-request activation capture and steering interventions |
+| [kv-rotation](https://github.com/anima-research/kv-rotation) | Systems / Inference | `kvrot` — accurate KV-cache RoPE rotation under rolling prefix eviction for long-running agents |
+| [kotodama](https://github.com/anima-research/kotodama) | Language / Cognition | Research project exploring language as a generative medium with a life of its own |
+| [cooperative-alignment](https://github.com/anima-research/cooperative-alignment) | Alignment Theory | Working essay and materials on minds, values, and cooperation between agents |
+| [binding-bench](https://github.com/anima-research/binding-bench) | Evaluation | Benchmark of entity binding and in-context state tracking across language models |
+| [binding-atlas](https://github.com/anima-research/binding-atlas) | Interpretability | Empirical study and atlas of how base language models acquire lookup vs. state-tracking circuits |
+| [atlas-research](https://github.com/anima-research/atlas-research) | Corpus Studies | Studies built on the [Atlas](https://atlas.animalabs.ai) corpus of model-generated texts |
+| [truebasebench](https://github.com/anima-research/truebasebench) | Evaluation | Measures how close a language-model checkpoint is to an ideal base model |
+| [troubled-dreams](https://github.com/anima-research/troubled-dreams) | Model Priors | Measurement pipeline probing simulator priors from minimal prompt fragments |
+| [sim-review](https://github.com/anima-research/sim-review) | Model Priors | Review site for Troubled Dreams: simulator priors across model generations (distress, care, attitudes toward creators) |
+| [wfe](https://github.com/anima-research/wfe) | Model Welfare | Welfare evaluation harness for multi-turn auditor conversations and scoring |
+| [latent_affect](https://github.com/anima-research/latent_affect) | Affect / Welfare | Research program and site studying empirical latent affect in language models |
+| [constitution-monitor](https://github.com/anima-research/constitution-monitor) | Governance | Tracks changes to Anthropic's Claude Constitution with automated diffs and summaries |
+| [axis-explorer](https://github.com/anima-research/axis-explorer) | Visualization | Interactive web explorer for representation axes and dataset projections |
+| [introspection_sweep_viz](https://github.com/anima-research/introspection_sweep_viz) | Visualization | 3D WebGL visualization of logit-lens grid sweep data |
 
 ---
 
 ## Dependency Graph
 
 ```
-                         CONNECTOME STACK
-┌─────────────────────────────────────────────────────┐
-│                                                     │
-│  chronicle (persistence)                            │
-│      ↑                                              │
-│      │                                              │
-│  context-manager (memory) ←── membrane (LLM)        │
-│      ↑                            ↑                 │
-│      │                            │                 │
-│  agent-framework (+ MCPL host) ←──┤                 │
-│      ↑                            │                 │
-│      ├── ChapterX ────────────────┤                 │
-│      │       │                    │                 │
-│      │       ↓                    │                 │
-│      │   Melodeus                 │                 │
-│      │                            │                 │
-│      └── Connectome-Host (recipe-driven TUI)        │
-│                                                     │
-│  Arc ─────────────────────────────── (future) ──────│
-│                                                     │
-└─────────────────────────────────────────────────────┘
+                             CONNECTOME & MCPL v0.5 STACK
+┌───────────────────────────────────────────────────────────────────────────┐
+│                                                                           │
+│  chronicle (persistence)          connectome-embeddings (vector index)    │
+│      ↑                                         ↑                          │
+│  context-manager (memory) ←── membrane (LLM)   │   voice-kit (STT/TTS)    │
+│      ↑                            ↑            │       ↑                  │
+│  agent-framework (+ MCPL host) ←──┴────────────┴───────┘                  │
+│      ↑                  ↑                                                 │
+│      │          mcpl-core-ts / mcpl-core (MCPL v0.5)                      │
+│      │                  ↑                                                 │
+│      │          MCPL Servers (discord-mcpl, slack-mcpl, zulip_mcp,        │
+│      │            telegram-mcpL, github-mcpl, heartbeat-mcpl,             │
+│      │            screen-mcpl, games-mcpl, mcpl-editor, swarmbase,        │
+│      │            xgate, mailstop, eidoverse-worlds/mcpl)                 │
+│      │                                                                    │
+│      ├── connectome-host (+ connectome-cook, connectome-field-notes,      │
+│      │       connectome-smoke, context-view, ledger-dashboard)            │
+│      ├── portal / cc-spawner / floor-control / archipelago-home           │
+│      └── ChapterX ──→ Melodeus                                            │
+│                                                                           │
+│  EIDOVERSE & 3D                                                           │
+│  eidoverse-worlds (log protocol + conformance spec)                       │
+│      ↑                                    ↑                               │
+│  eidoverse-unreal (UE 5.8 client)    orrery (3D asset pipeline)           │
+│  eidoverse-video (Deno/WebGPU studio)                                     │
+└───────────────────────────────────────────────────────────────────────────┘
 
-                    LEGACY (not recommended)
-┌─────────────────────────────────────────────────────┐
-│  connectome-ts ←─── connectome-axon-interfaces      │
-│      ↑                                              │
-│      └── discord-axon, space-game-axon              │
-└─────────────────────────────────────────────────────┘
+                        LEGACY / SUPERSEDED (not recommended)
+┌───────────────────────────────────────────────────────────────────────────┐
+│  connectome-ts ←─── connectome-axon-interfaces ←─── axon-server           │
+│      ↑                                                                    │
+│      ├── discord-axon  (superseded by discord-mcpl + portal)              │
+│      └── connectome-adapters  (superseded by MCPL v0.5 servers)           │
+└───────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Project Status
+## Legacy / Superseded (AXON & Pre-MCPL)
 
-| Project | Stack | Status |
-|---------|-------|--------|
-| **Connectome** (agent-framework) | membrane + context-manager + chronicle | **Core infrastructure** |
-| ChapterX | membrane | Stable |
-| Arc | membrane (partial), own context | Active development |
-| Melodeus | membrane (via ChapterX relay) | Stable |
-| Connectome-Host | full Connectome stack via `@animalabs/*` packages | Active development |
-| Research Commons | standalone | Stable |
-| connectome-ts | legacy | **Superseded** by Connectome |
+> **Note:** These repositories belong to the earlier VEIL/FLEX/AXON generation of Connectome and have been superseded by `@animalabs/agent-framework`, `@animalabs/context-manager`, `@animalabs/membrane`, and **MCPL v0.5**. They remain archived for reference.
+
+| Repository | Status | Replacement |
+|------------|--------|-------------|
+| [connectome-ts](https://github.com/anima-research/connectome-ts) | Superseded | [agent-framework](https://github.com/anima-research/agent-framework) + [context-manager](https://github.com/anima-research/context-manager) + [membrane](https://github.com/antra-tess/membrane) |
+| [connectome-adapters](https://github.com/anima-research/connectome-adapters) | Superseded | [discord-mcpl](https://github.com/anima-research/discord-mcpl), [slack-mcpl](https://github.com/anima-research/slack-mcpl), [zulip_mcp](https://github.com/anima-research/zulip_mcp), [telegram-mcpL](https://github.com/anima-research/telegram-mcpL) |
+| [connectome-axon-interfaces](https://github.com/anima-research/connectome-axon-interfaces) | Superseded | [mcpl-core-ts](https://github.com/anima-research/mcpl-core-ts) (`@animalabs/mcpl-core`) & [agent-framework](https://github.com/anima-research/agent-framework) |
+| [discord-axon](https://github.com/anima-research/discord-axon) | Superseded | [discord-mcpl](https://github.com/anima-research/discord-mcpl) & [portal](https://github.com/anima-research/portal) |
+| [axon-server](https://github.com/anima-research/axon-server) | Superseded | Standard npm/ESM extensions in [connectome-host](https://github.com/anima-research/connectome-host) |
 
 ---
 
@@ -481,59 +305,48 @@ npm run dev
 
 ### Prerequisites
 
-- Node.js 20+
-- Rust (for Chronicle, mel-aec)
-- Python 3.8+ (for Melodeus)
-- pnpm or npm
+- Node.js 22+ (or Bun for TypeScript/MCPL tooling)
+- Rust (for `chronicle`, `mcpl-core`, `mel-aec`)
+- Python 3.10+ (for `orrery`, `eidoverse-video`, `eidoverse-worlds` conformance tools, and ML/interpretability repos)
+- Deno 2.8.1 + ffmpeg (for `eidoverse-video`)
 
-### Environment Variables
-
-Create `.env` files in relevant projects:
+### Common Environment Variables
 
 ```bash
-# Common
+# LLM Providers
 ANTHROPIC_API_KEY=sk-ant-...
 OPENAI_API_KEY=sk-...
 OPENROUTER_API_KEY=sk-or-...
 
-# Discord
-DISCORD_TOKEN=...
-
-# AWS (for Bedrock/deprecated models)
+# AWS Bedrock (deprecated models)
 AWS_ACCESS_KEY_ID=...
 AWS_SECRET_ACCESS_KEY=...
 AWS_REGION=us-east-1
 
-# Voice (Melodeus)
+# Messaging & Connectors
+DISCORD_TOKEN=...
+SLACK_BOT_TOKEN=...
+GITHUB_TOKEN=...
+
+# Voice
 DEEPGRAM_API_KEY=...
 ELEVENLABS_API_KEY=...
-```
-
-### Building Chronicle (Rust → Node)
-
-```bash
-git clone https://github.com/anima-research/chronicle
-cd chronicle
-npm install
-npm run build  # Compiles Rust and generates Node bindings
 ```
 
 ---
 
 ## Contributing
 
-Each project has its own contribution guidelines. General principles:
+Each repository carries its own `CONTRIBUTING.md` or `AGENTS.md`. Across the ecosystem:
 
-1. **Type safety:** Use TypeScript strict mode, Zod for runtime validation
-2. **Event sourcing:** Prefer append-only logs over mutable state
-3. **Modularity:** New capabilities as modules/plugins, not core changes
-4. **Testing:** Integration tests for cross-project interactions
-
----
+1. **Type safety:** TypeScript strict mode and schema validation (Zod / Pydantic) at boundaries
+2. **Event sourcing:** Prefer append-only logs and reproducible derivations over mutable state
+3. **Modularity:** Prefer MCPL v0.5 servers and `connectome-host` extensions over core forks
+4. **Verification:** Pair behavioral changes with automated unit or conformance tests
 
 ## Links
 
-- **GitHub:** github.com/anima-research
-- **Membrane (npm):** @animalabs/membrane
-- **Chronicle (npm):** @anima-research/chronicle
-- **MCPL Spec:** github.com/anima-research/mcpl
+- **Organization:** [github.com/anima-research](https://github.com/anima-research)
+- **Website:** [animalabs.ai](https://animalabs.ai)
+- **npm Scope:** `@animalabs/*` (`@animalabs/membrane`, `@animalabs/mcpl-core`, `@animalabs/agent-framework`, `@animalabs/voice-kit`) & `@anima-research/chronicle`
+- **MCPL v0.5 Spec:** [github.com/anima-research/mcpl](https://github.com/anima-research/mcpl)
